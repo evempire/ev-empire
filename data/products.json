@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "id": "empire-royal",
+    "slug": "empire-royal",
+    "model": "EMPIRE ROYAL",
+    "family": "empire-prime",
+    "familyName": "Empire Prime",
+    "series": "Single Light Series",
+    "seriesLabel": "SINGLE LIGHT SERIES",
+    "price": 60000,
+    "shortDescription": "",
+    "description": "",
+    "controller": "72v",
+    "battery": "Lithum",
+    "range": "120",
+    "maxSpeed": "25",
+    "image": "/images/ec60.webp",
+    "brake": "",
+    "chargerType": "",
+    "chargingTime": "",
+    "dimension": "",
+    "loadingCapacity": "",
+    "bodyType": "",
+    "badge": null,
+    "features": [],
+    "active": true,
+    "featured": false,
+    "createdAt": "2026-12-27T16:04:52.353Z",
+    "updatedAt": "2026-12-27T16:04:52.353Z"
+  }
+]
