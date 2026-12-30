@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "id": "prime",
+    "slug": "prime",
+    "model": "PRIME",
+    "family": "empire-prime",
+    "familyName": "Empire Prime",
+    "series": "Single Light Series",
+    "seriesLabel": "SINGLE LIGHT SERIES",
+    "price": 48000,
+    "shortDescription": "",
+    "description": "",
+    "controller": "Universal - 48V,60V,72V",
+    "battery": "Lead & Lithinum ",
+    "range": "Upto 120 KM",
+    "maxSpeed": "25 KMPH",
+    "image": "/images/ec60.webp",
+    "brake": "Disc + Drum",
+    "chargerType": "",
+    "chargingTime": "",
+    "dimension": "",
+    "loadingCapacity": "160 KG",
+    "bodyType": "ABS Plastic",
+    "badge": null,
+    "features": [],
+    "active": true,
+    "featured": false,
+    "createdAt": "2026-12-30T17:42:22.287Z",
+    "updatedAt": "2026-12-30T17:42:22.287Z"
+  }
+]
