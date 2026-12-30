@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { MapPin, Plus } from 'lucide-react'
 import type { Directory, StoreLocation } from '@/lib/locations'
+import MapLink from '@/components/MapLink'
 import ConfirmDialog from './ConfirmDialog'
 import { ToastContainer, useToast } from './Toast'
 
@@ -83,13 +84,13 @@ export default function LocationManager({ initial }: { initial: Directory }) {
               </label>
             ))}
             <label className="text-sm text-slate-300 sm:col-span-2">
-              Google Maps link (optional)
-              <input type="url" maxLength={8192} value={draft.mapsUrl ?? ''}
+              Google Maps link or coordinates (optional)
+              <input type="text" maxLength={8192} value={draft.mapsUrl ?? ''}
                 placeholder="https://maps.app.goo.gl/…"
                 onChange={event => setDraft({ ...draft, mapsUrl: event.target.value })}
                 className="block mt-1.5 w-full bg-[#070d1a] text-white border border-white/10 rounded-xl px-3 py-2.5 focus:border-sky-400" />
               <span className="block mt-2 text-xs text-slate-400">
-                Select the pin in Google Maps, then choose Share → Copy link. Leave blank to hide the map button.
+                Select the pin in Google Maps, choose Share → Copy link, and paste the short link here.
               </span>
             </label>
             <datalist id="location-types">
@@ -113,10 +114,10 @@ export default function LocationManager({ initial }: { initial: Directory }) {
             <h2 className="font-bold my-1">{item.name} · {item.city}</h2>
             <p className="text-sm text-slate-400">{item.address}</p>
             {item.mapsUrl && (
-              <a href={item.mapsUrl} target="_blank" rel="noopener noreferrer"
+              <MapLink href={item.mapsUrl}
                 className="inline-block mt-2 text-sm text-sky-400 hover:underline">
                 Check map link ↗
-              </a>
+              </MapLink>
             )}
           </div>
           <fieldset disabled={saving || !!draft} className="flex gap-5 text-sm font-semibold disabled:opacity-40">

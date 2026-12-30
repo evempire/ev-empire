@@ -3,8 +3,9 @@ import { readFileSync, renameSync, writeFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
 import { commitDataFile, fetchDataFile, GitHubConflict } from './github'
+import { normalizeMapInput } from './map-link'
 
-function isMapsLink(value: string) {
+export function isMapsLink(value: string) {
   if (!value) return true
   if (!URL.canParse(value)) return false
   const url = new URL(value)
@@ -35,7 +36,7 @@ const locationSchema = z.object({
   name: z.string().trim().min(1).max(120),
   city: z.string().trim().min(1).max(100),
   address: z.string().trim().min(1).max(400),
-  mapsUrl: z.string().trim().max(8192).refine(isMapsLink).optional(),
+  mapsUrl: z.string().trim().max(8192).transform(normalizeMapInput).refine(isMapsLink).optional(),
 })
 
 const locationsSchema = z.array(locationSchema).refine(

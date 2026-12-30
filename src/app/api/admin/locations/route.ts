@@ -12,7 +12,7 @@ export async function PUT(request: NextRequest) {
   if (!result.success) {
     const invalidLink = result.error.issues.some(issue => issue.path.includes('mapsUrl'))
     const error = invalidLink
-      ? 'Paste an HTTPS link from Google Maps or leave the link blank.'
+      ? 'Enter a Google Maps link or coordinates as latitude, longitude.'
       : 'Fill in all required location fields.'
     return Response.json({ error }, { status: 400 })
   }

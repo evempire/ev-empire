@@ -1,6 +1,7 @@
 import { connection } from 'next/server'
 import { ArrowUpRight, MapPin } from 'lucide-react'
 import { readLocations } from '@/lib/locations'
+import MapLink from './MapLink'
 
 export default async function LocationsSection() {
   await connection()
@@ -34,11 +35,11 @@ export default async function LocationsSection() {
                     {address}, {city}
                   </address>
                   {mapsUrl && (
-                    <a href={mapsUrl} target="_blank" rel="noopener noreferrer"
+                    <MapLink href={mapsUrl}
                       aria-label={`View ${name} in ${city} on Google Maps`}
                       className="mt-auto flex items-center gap-1.5 border-t border-white/10 pt-4 text-sm font-bold text-sky-400 hover:text-sky-200">
                       View on Google Maps <ArrowUpRight size={16} aria-hidden />
-                    </a>
+                    </MapLink>
                   )}
                 </article>
               )
