@@ -1,3 +1,4 @@
+import { productImageSrc } from '@/lib/product-image'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -56,7 +57,7 @@ export default function ProductSpecs({ product, showEnquiryLink = true }: Produc
         <div className="relative">
           <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0d1629] to-[#070d1a] aspect-square border border-sky-500/10 max-w-sm sm:max-w-md mx-auto lg:mx-0">
             <Image
-              src={product.image.replace('.webp', '.png')}
+              src={productImageSrc(product.image)}
               alt={`${product.model} — ${product.series}`}
               fill
               className="object-contain p-6 sm:p-8"

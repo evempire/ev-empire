@@ -1,5 +1,6 @@
 'use client'
 
+import { productImageSrc } from '@/lib/product-image'
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -94,7 +95,7 @@ export default function ProductTable({
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-[#0a1422] border border-white/5 flex items-center justify-center shrink-0 overflow-hidden">
                       <Image
-                        src={product.image.replace('.webp', '.png')}
+                        src={productImageSrc(product.image)}
                         alt={product.model}
                         width={40}
                         height={40}
@@ -187,7 +188,7 @@ export default function ProductTable({
             <div className="flex items-start gap-3">
               <div className="w-12 h-12 rounded-xl bg-[#0a1422] border border-white/5 shrink-0 overflow-hidden flex items-center justify-center">
                 <Image
-                  src={product.image.replace('.webp', '.png')}
+                  src={productImageSrc(product.image)}
                   alt={product.model}
                   width={48}
                   height={48}

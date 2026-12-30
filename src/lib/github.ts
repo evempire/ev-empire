@@ -40,10 +40,10 @@ export async function fetchProductsFromGitHub(): Promise<{ products: Product[]; 
 
 type DataFile = 'products.json' | 'locations.json'
 
-export async function fetchDataFile(filename: DataFile) {
+export async function fetchDataFile(filename: DataFile, ref?: string) {
   const { token, owner, repo, branch } = getGithubConfig()
 
-  const url = `${GITHUB_API}/repos/${owner}/${repo}/contents/data/${filename}?ref=${encodeURIComponent(branch)}`
+  const url = `${GITHUB_API}/repos/${owner}/${repo}/contents/data/${filename}?ref=${encodeURIComponent(ref ?? branch)}`
   const response = await fetch(url, {
     headers: githubHeaders(token),
     // No cache — always read latest
@@ -79,6 +79,59 @@ export async function commitProductsToGitHub(
 }
 
 export class GitHubConflict extends Error {}
+
+export interface ProductUpload {
+  path: string
+  bytes: Buffer
+}
+
+// Publish both files with a single fast-forward. A concurrent push cannot be overwritten.
+export async function commitProductUpload(products: Product[], sha: string, message: string, upload: ProductUpload) {
+  const { token, owner, repo, branch } = getGithubConfig()
+  const base = `${GITHUB_API}/repos/${owner}/${repo}/git`
+  async function git(endpoint: string, body?: object, method = body ? 'POST' : 'GET') {
+    const response = await fetch(`${base}/${endpoint}`, {
+      method,
+      headers: githubHeaders(token),
+      body: JSON.stringify(body),
+      cache: 'no-store',
+    })
+    if (response.status === 409 || (method === 'PATCH' && response.status === 422)) {
+      throw new GitHubConflict()
+    }
+    if (!response.ok) throw new Error(`GitHub ${endpoint} failed: ${response.status}`)
+    return response.json()
+  }
+
+  const ref = 'heads/' + branch.split('/').map(encodeURIComponent).join('/')
+  const head = await git(`ref/${ref}`)
+  const parent = head.object.sha
+  const [commit, catalogue] = await Promise.all([
+    git(`commits/${parent}`),
+    fetchDataFile('products.json', parent),
+  ])
+  if (catalogue?.sha !== sha) throw new GitHubConflict()
+
+  const blob = await git('blobs', { content: upload.bytes.toString('base64'), encoding: 'base64' })
+  const tree = await git('trees', {
+    base_tree: commit.tree.sha,
+    tree: [
+      { path: 'public' + upload.path, mode: '100644', type: 'blob', sha: blob.sha },
+      { path: 'data/products.json', mode: '100644', type: 'blob', content: JSON.stringify(products, null, 2) + '\n' },
+    ],
+  })
+  const next = await git('commits', { message, tree: tree.sha, parents: [parent] })
+  await git(`refs/${ref}`, { sha: next.sha, force: false }, 'PATCH')
+}
+
+// Used only while the new static file is waiting for deployment.
+export async function fetchUploadedImage(filename: string) {
+  const { token, owner, repo, branch } = getGithubConfig()
+  return fetch(`${GITHUB_API}/repos/${owner}/${repo}/contents/public/images/uploads/${filename}?ref=${encodeURIComponent(branch)}`, {
+    headers: { ...githubHeaders(token), Accept: 'application/vnd.github.raw+json' },
+    cache: 'no-store',
+  })
+}
 
 export async function commitDataFile(
   filename: DataFile,

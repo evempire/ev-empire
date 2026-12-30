@@ -1,49 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromRequest } from '@/lib/admin-auth'
-import { fetchProductsFromGitHub, commitProductsToGitHub } from '@/lib/github'
+import { getProducts, saveProducts, readProductRequest, productSaveError } from '@/lib/admin-products'
 import { updateProductSchema } from '@/lib/admin-validation'
 import type { Product } from '@/types/product'
-import fs from 'fs'
-import path from 'path'
-
-function readLocalProducts(): Product[] {
-  const filePath = path.join(process.cwd(), 'data', 'products.json')
-  const raw = fs.readFileSync(filePath, 'utf-8')
-  return JSON.parse(raw) as Product[]
-}
-
-function writeLocalProducts(products: Product[]): void {
-  const filePath = path.join(process.cwd(), 'data', 'products.json')
-  fs.writeFileSync(filePath, JSON.stringify(products, null, 2) + '\n', 'utf-8')
-}
-
-function isGitHubConfigured(): boolean {
-  return !!(process.env.GITHUB_TOKEN && process.env.GITHUB_OWNER && process.env.GITHUB_REPO)
-}
-
-async function getProducts(): Promise<{ products: Product[]; sha?: string }> {
-  if (isGitHubConfigured()) {
-    return fetchProductsFromGitHub()
-  }
-  return { products: readLocalProducts() }
-}
-
-async function saveProducts(
-  products: Product[],
-  sha: string | undefined,
-  message: string
-): Promise<void> {
-  if (isGitHubConfigured() && sha) {
-    await commitProductsToGitHub(products, sha, message)
-    // Only write locally in development — Vercel's filesystem is read-only
-    if (process.env.NODE_ENV !== 'production') {
-      try { writeLocalProducts(products) } catch { /* ignore */ }
-    }
-  } else {
-    // No GitHub configured — write to local file only (development)
-    writeLocalProducts(products)
-  }
-}
 
 interface RouteParams {
   params: Promise<{ id: string }>
@@ -73,7 +32,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
   try {
     const { id } = await params
-    const body = await request.json()
+    const { body, upload } = await readProductRequest(request)
 
     const parsed = updateProductSchema.safeParse({ ...body, id })
     if (!parsed.success) {
@@ -113,10 +72,12 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       commitMsg = `Admin: Activated ${updated.model}`
     }
 
-    await saveProducts(updatedProducts, sha, commitMsg)
+    await saveProducts(updatedProducts, sha, commitMsg, upload)
 
     return NextResponse.json({ product: updated })
   } catch (error) {
+    const response = productSaveError(error)
+    if (response) return response
     console.error('[Admin Product PUT]', error)
     return NextResponse.json({ error: 'Failed to update product' }, { status: 500 })
   }

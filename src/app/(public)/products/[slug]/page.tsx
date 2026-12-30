@@ -1,3 +1,4 @@
+import { productImageSrc } from '@/lib/product-image'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getProductBySlug, activeProducts, formatPrice } from '@/data/products'
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `EV Empire ${product.model} — ${product.series}`,
       description: `${product.range} range, ${product.controller} controller. Starting at ${formatPrice(product.price)}.`,
-      images: [{ url: product.image.replace('.webp', '.png') }],
+      images: [{ url: productImageSrc(product.image) }],
     },
   }
 }

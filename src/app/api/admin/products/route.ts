@@ -1,52 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromRequest } from '@/lib/admin-auth'
-import { fetchProductsFromGitHub, updateProductsOnGitHub } from '@/lib/github'
+import { getProducts, saveProducts, readProductRequest, productSaveError } from '@/lib/admin-products'
 import { createProductSchema } from '@/lib/admin-validation'
 import type { Product } from '@/types/product'
-import fs from 'fs'
-import path from 'path'
-
-// Helper: read local products.json as fallback when GitHub is not configured
-function readLocalProducts(): Product[] {
-  const filePath = path.join(process.cwd(), 'data', 'products.json')
-  const raw = fs.readFileSync(filePath, 'utf-8')
-  return JSON.parse(raw) as Product[]
-}
-
-function writeLocalProducts(products: Product[]): void {
-  const filePath = path.join(process.cwd(), 'data', 'products.json')
-  fs.writeFileSync(filePath, JSON.stringify(products, null, 2) + '\n', 'utf-8')
-}
-
-function isGitHubConfigured(): boolean {
-  return !!(process.env.GITHUB_TOKEN && process.env.GITHUB_OWNER && process.env.GITHUB_REPO)
-}
-
-async function getProducts(): Promise<{ products: Product[]; sha?: string }> {
-  if (isGitHubConfigured()) {
-    const result = await fetchProductsFromGitHub()
-    return result
-  }
-  return { products: readLocalProducts() }
-}
-
-async function saveProducts(
-  products: Product[],
-  sha: string | undefined,
-  message: string
-): Promise<void> {
-  if (isGitHubConfigured() && sha) {
-    const { commitProductsToGitHub } = await import('@/lib/github')
-    await commitProductsToGitHub(products, sha, message)
-    // Only write locally in development — Vercel's filesystem is read-only
-    if (process.env.NODE_ENV !== 'production') {
-      try { writeLocalProducts(products) } catch { /* ignore */ }
-    }
-  } else {
-    // No GitHub configured — write to local file only (development)
-    writeLocalProducts(products)
-  }
-}
 
 // GET /api/admin/products — list all products
 export async function GET(request: NextRequest) {
@@ -72,7 +28,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json()
+    const { body, upload } = await readProductRequest(request)
 
     const parsed = createProductSchema.safeParse(body)
     if (!parsed.success) {
@@ -100,10 +56,12 @@ export async function POST(request: NextRequest) {
     }
 
     const updated = [...products, newProduct]
-    await saveProducts(updated, sha, `Admin: Added EV model ${newProduct.model}`)
+    await saveProducts(updated, sha, `Admin: Added EV model ${newProduct.model}`, upload)
 
     return NextResponse.json({ product: newProduct }, { status: 201 })
   } catch (error) {
+    const response = productSaveError(error)
+    if (response) return response
     console.error('[Admin Products POST] Error:', error)
     return NextResponse.json({ error: 'Failed to create product' }, { status: 500 })
   }

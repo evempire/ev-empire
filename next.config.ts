@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async rewrites() {
+    return [{ source: '/images/uploads/:filename', destination: '/api/product-images/:filename' }]
+  },
 };
 
 export default nextConfig;

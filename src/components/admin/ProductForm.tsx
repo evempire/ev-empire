@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import ProductImageInput, { prepareUpload } from './ProductImageInput'
 import { useRouter } from 'next/navigation'
 import type { Product } from '@/types/product'
 import {
@@ -108,6 +109,7 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
 
   const [newFeature, setNewFeature] = useState('')
   const [saving, setSaving] = useState(false)
+  const [imageFile, setImageFile] = useState<File | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [globalError, setGlobalError] = useState('')
 
@@ -157,14 +159,14 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
     if (!form.battery.trim()) errs.battery = 'Battery type is required'
     if (!form.range.trim()) errs.range = 'Range is required'
     if (!form.maxSpeed.trim()) errs.maxSpeed = 'Max speed is required'
-    if (!form.image.trim()) errs.image = 'Image path is required'
+    if (!imageFile && !form.image.trim()) errs.image = 'Choose a product image.'
     setErrors(errs)
     return Object.keys(errs).length === 0
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validate()) return
+    if (saving || !validate()) return
     setSaving(true)
     setGlobalError('')
 
@@ -174,12 +176,29 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
           ? '/api/admin/products'
           : `/api/admin/products/${productId}`
 
+      // An edit without a replacement should keep the latest saved image.
+      const product = JSON.stringify({ ...form, image: mode === 'edit' ? undefined : form.image })
+      let body: string | FormData = product
+      if (imageFile) {
+        body = new FormData()
+        body.set('product', product)
+        try {
+          body.set('image', await prepareUpload(imageFile), imageFile.name)
+        } catch {
+          setErrors({ image: 'Cannot prepare this image. Try a smaller JPG, PNG or WebP.' })
+          return
+        }
+      }
       const response = await fetch(url, {
         method: mode === 'create' ? 'POST' : 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        headers: imageFile ? undefined : { 'Content-Type': 'application/json' },
+        body,
       })
 
+      if (response.status === 413) {
+        setErrors({ image: 'Image too large. Please choose a smaller file.' })
+        return
+      }
       const data = await response.json()
 
       if (!response.ok) {
@@ -195,6 +214,8 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
         return
       }
 
+      set('image', data.product.image)
+      setImageFile(null)
       onSuccess?.(data.product)
 
       if (mode === 'create') {
@@ -402,33 +423,16 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
       {/* ── IMAGE ─────────────────────────────────────────── */}
       <div className="bg-[#0d1629] border border-white/5 rounded-2xl p-6">
         <SectionHeader icon={ImageIcon} title="Product Image" />
-        <Field
-          label="Image Path"
-          required
-          hint="Path relative to /public directory. Images must be placed in /public/images/. e.g. /images/ep50.webp"
-        >
-          <input
-            id="image"
-            type="text"
-            value={form.image}
-            onChange={e => set('image', e.target.value)}
-            placeholder="/images/ep50.webp"
-            className={`${inputCls} ${errors.image ? 'border-red-500/50 ring-1 ring-red-500/30' : ''}`}
-          />
-          {errors.image && <p className="text-xs text-red-400 mt-1">{errors.image}</p>}
-        </Field>
-        {form.image && (
-          <div className="mt-4 relative w-32 h-32 rounded-xl bg-[#0a1422] border border-white/5 overflow-hidden flex items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={form.image.replace('.webp', '.png')}
-              alt="Preview"
-              className="object-contain w-full h-full p-2"
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-            />
-            <p className="absolute bottom-1 text-[9px] text-slate-500 text-center w-full px-1 truncate">Preview</p>
-          </div>
-        )}
+        <ProductImageInput
+          current={form.image}
+          file={imageFile}
+          disabled={saving}
+          error={errors.image}
+          onChange={(file, error) => {
+            setImageFile(file)
+            setErrors(previous => ({ ...previous, image: error ?? '' }))
+          }}
+        />
       </div>
 
       {/* ── VISIBILITY ────────────────────────────────────── */}

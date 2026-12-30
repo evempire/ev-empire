@@ -1,5 +1,6 @@
 'use client'
 
+import { productImageSrc } from '@/lib/product-image'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { CheckCircle2, Minus } from 'lucide-react'
@@ -119,7 +120,7 @@ export default function ProductComparison() {
                       <div className="flex flex-col items-center gap-2">
                         <div className="relative w-16 h-16 rounded-xl bg-[#0d1629] overflow-hidden border border-white/5">
                           <Image
-                            src={p.image.replace('.webp', '.png')}
+                            src={productImageSrc(p.image)}
                             alt={p.model}
                             fill
                             className="object-contain p-1"

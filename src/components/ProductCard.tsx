@@ -1,5 +1,6 @@
 'use client'
 
+import { productImageSrc } from '@/lib/product-image'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, Zap, Route, Gauge } from 'lucide-react'
@@ -38,7 +39,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         {/* Image area */}
         <div className="relative h-48 sm:h-52 overflow-hidden bg-gradient-to-br from-[#0d1629] to-[#070d1a] shrink-0">
           <Image
-            src={product.image.replace('.webp', '.png')}
+            src={productImageSrc(product.image)}
             alt={`${product.model} — ${product.series}`}
             fill
             className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
