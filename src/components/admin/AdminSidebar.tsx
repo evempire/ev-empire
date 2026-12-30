@@ -6,6 +6,7 @@ import { useState } from 'react'
 import {
   LayoutDashboard,
   Package,
+  MapPin,
   PlusCircle,
   LogOut,
   Zap,
@@ -18,6 +19,7 @@ const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/products/new', label: 'Add Product', icon: PlusCircle },
+  { href: '/admin/locations', label: 'Locations', icon: MapPin },
 ]
 
 interface AdminSidebarProps {

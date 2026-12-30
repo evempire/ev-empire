@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import ContactSection from '@/components/ContactSection'
+import LocationsSection from '@/components/LocationsSection'
+import { Suspense } from 'react'
 
 interface Props {
   searchParams: Promise<{ model?: string }>
@@ -32,6 +34,9 @@ export default async function ContactPage({ searchParams }: Props) {
       </section>
 
       <ContactSection defaultModel={model} />
+      <Suspense fallback={<div id="locations" />}>
+        <LocationsSection />
+      </Suspense>
     </>
   )
 }

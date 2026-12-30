@@ -32,22 +32,28 @@ interface GitHubFileResponse {
   encoding: string
 }
 
-/**
- * Fetch the current products.json from GitHub and return its content + SHA.
- */
 export async function fetchProductsFromGitHub(): Promise<{ products: Product[]; sha: string }> {
+  const file = await fetchDataFile('products.json')
+  if (!file) throw new Error('Missing products.json on GitHub')
+  return { products: file.data as Product[], sha: file.sha }
+}
+
+type DataFile = 'products.json' | 'locations.json'
+
+export async function fetchDataFile(filename: DataFile) {
   const { token, owner, repo, branch } = getGithubConfig()
 
-  const url = `${GITHUB_API}/repos/${owner}/${repo}/contents/data/products.json?ref=${branch}`
+  const url = `${GITHUB_API}/repos/${owner}/${repo}/contents/data/${filename}?ref=${encodeURIComponent(branch)}`
   const response = await fetch(url, {
     headers: githubHeaders(token),
     // No cache — always read latest
     cache: 'no-store',
   })
 
+  if (response.status === 404) return null
   if (!response.ok) {
     const error = await response.text()
-    console.error('[GitHub] Failed to fetch products.json:', response.status, error)
+    console.error('[GitHub] Failed to fetch', filename, response.status, error)
     throw new Error(`GitHub API error: ${response.status}`)
   }
 
@@ -58,9 +64,7 @@ export async function fetchProductsFromGitHub(): Promise<{ products: Product[]; 
   }
 
   const decoded = Buffer.from(data.content, 'base64').toString('utf-8')
-  const products: Product[] = JSON.parse(decoded)
-
-  return { products, sha: data.sha }
+  return { data: JSON.parse(decoded) as unknown, sha: data.sha }
 }
 
 /**
@@ -71,11 +75,22 @@ export async function commitProductsToGitHub(
   sha: string,
   message: string
 ): Promise<void> {
+  await commitDataFile('products.json', products, sha, message)
+}
+
+export class GitHubConflict extends Error {}
+
+export async function commitDataFile(
+  filename: DataFile,
+  records: unknown[],
+  sha: string | undefined,
+  message: string
+) {
   const { token, owner, repo, branch } = getGithubConfig()
 
-  const content = Buffer.from(JSON.stringify(products, null, 2) + '\n').toString('base64')
+  const content = Buffer.from(JSON.stringify(records, null, 2) + '\n').toString('base64')
 
-  const url = `${GITHUB_API}/repos/${owner}/${repo}/contents/data/products.json`
+  const url = `${GITHUB_API}/repos/${owner}/${repo}/contents/data/${filename}`
   const body = {
     message,
     content,
@@ -89,6 +104,7 @@ export async function commitProductsToGitHub(
     body: JSON.stringify(body),
   })
 
+  if (response.status === 409) throw new GitHubConflict()
   if (!response.ok) {
     const error = await response.text()
     console.error('[GitHub] Failed to commit products.json:', response.status, error)

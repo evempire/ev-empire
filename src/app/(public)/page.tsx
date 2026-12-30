@@ -4,6 +4,8 @@ import FeatureSection from '@/components/FeatureSection'
 import EnvironmentSection from '@/components/EnvironmentSection'
 import ProductComparison from '@/components/ProductComparison'
 import ContactSection from '@/components/ContactSection'
+import LocationsSection from '@/components/LocationsSection'
+import { Suspense } from 'react'
 import { WhatsAppIcon, buildWaUrl } from '@/lib/whatsapp'
 
 export default function HomePage() {
@@ -15,6 +17,9 @@ export default function HomePage() {
       <ProductComparison />
       <EnvironmentSection />
       <ContactSection />
+      <Suspense fallback={<div id="locations" />}>
+        <LocationsSection />
+      </Suspense>
 
       {/* Mobile sticky CTA */}
       <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden">

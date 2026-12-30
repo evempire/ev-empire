@@ -119,10 +119,9 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-sky-400 mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-slate-400 text-sm">Address</p>
-                  <p className="text-slate-300 text-sm font-medium">
-                    J1909, R16, Life Republic, Punawale
-                  </p>
+                  <Link href="/contact#locations" className="text-slate-300 text-sm font-medium hover:text-sky-400">
+                    Find a location
+                  </Link>
                 </div>
               </li>
               <li className="flex items-start gap-3">

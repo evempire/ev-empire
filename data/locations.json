@@ -1,0 +1,23 @@
+[
+  {
+    "id": "shrirampur",
+    "type": "Authorised Retailer",
+    "name": "EV EMPIRE",
+    "city": "Shrirampur",
+    "address": "In front of Gazal Hotel, Newasa Road"
+  },
+  {
+    "id": "kopargaon",
+    "type": "Company Outlet",
+    "name": "EV EMPIRE",
+    "city": "Kopargaon",
+    "address": "Vedika Plaza, Dharangaon Road, Beside Chai Affair Cafe"
+  },
+  {
+    "id": "yeola",
+    "type": "Authorised Distributor",
+    "name": "Mauli Motors",
+    "city": "Yeola",
+    "address": "Fatteburuj Naka, Nagar Manmad Highway"
+  }
+]
