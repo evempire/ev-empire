@@ -1,17 +1,20 @@
+import { getActiveProducts } from '@/lib/catalogue'
+import { groupProducts } from '@/data/products'
 import type { Metadata } from 'next'
 import ProductGrid from '@/components/ProductGrid'
 import ProductComparison from '@/components/ProductComparison'
-import Link from 'next/link'
 import { Zap, ArrowRight } from 'lucide-react'
 import { WhatsAppIcon, buildWaUrl } from '@/lib/whatsapp'
 
 export const metadata: Metadata = {
   title: 'Products — Browse All Electric Scooters',
   description:
-    'Browse the complete EV Empire electric scooter range. Empire Prime, Empire Duo, Empire Family, and Empire Classic — starting from ₹44,990.',
+    'Browse the complete EV Empire electric scooter range and compare models, prices and specifications.',
 }
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const products = await getActiveProducts()
+  const families = groupProducts(products)
   return (
     <>
       {/* Page Hero */}
@@ -34,17 +37,18 @@ export default function ProductsPage() {
               electric scooter that fits your life.
             </p>
             <div className="flex flex-wrap gap-3">
-              <a href="#empire-prime" className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-sky-300 border border-sky-500/30 rounded-lg hover:bg-sky-500/10 transition-all">Empire Prime</a>
-              <a href="#empire-duo" className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-sky-300 border border-sky-500/30 rounded-lg hover:bg-sky-500/10 transition-all">Empire Duo</a>
-              <a href="#empire-family" className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-sky-300 border border-sky-500/30 rounded-lg hover:bg-sky-500/10 transition-all">Empire Family</a>
-              <a href="#empire-classic" className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-sky-300 border border-sky-500/30 rounded-lg hover:bg-sky-500/10 transition-all">Empire Classic</a>
+              {families.map(family => (
+                <a key={family.id} href={`#${family.id}`} className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-sky-300 border border-sky-500/30 rounded-lg hover:bg-sky-500/10 transition-all">
+                  {family.name}
+                </a>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      <ProductGrid />
-      <ProductComparison />
+      <ProductGrid families={families} />
+      <ProductComparison allProducts={products} />
 
       {/* CTA Banner */}
       <section className="bg-[#050b16] py-20">

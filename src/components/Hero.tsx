@@ -5,20 +5,13 @@ import Image from 'next/image'
 import { Zap, ArrowRight, ChevronDown, Route, Gauge, Battery } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { WhatsAppIcon, buildWaUrl } from '@/lib/whatsapp'
+import { formatPrice } from '@/data/products'
+import type { catalogueStats } from '@/lib/catalogue'
 
-const stats = [
-  { value: '4', label: 'Scooter Families' },
-  { value: '8', label: 'Models' },
-  { value: '70 KM', label: 'Max Range' },
-  { value: '₹44,990', label: 'Starting At' },
-]
-
-const specTicker = [
-  { icon: Route,   text: 'Up to 70 KM Range' },
+const tickerItems = [
   { icon: Gauge,   text: '25 KM/H Top Speed' },
   { icon: Battery, text: 'Lead Battery Tech' },
   { icon: Zap,     text: '4AMP LED Charging' },
-  { icon: Route,   text: '40–70 KM Per Charge' },
   { icon: Gauge,   text: 'Disc & Drum Brakes' },
   { icon: Battery, text: '160 KG Load Capacity' },
   { icon: Zap,     text: 'ABS Plastic Body' },
@@ -33,7 +26,17 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const } },
 }
 
-export default function Hero() {
+export default function Hero({ families, models, maxRange, startingPrice }: ReturnType<typeof catalogueStats>) {
+  const stats = [
+    { value: families, label: families === 1 ? 'Scooter Family' : 'Scooter Families' },
+    { value: models, label: models === 1 ? 'Model' : 'Models' },
+    { value: maxRange ? `${maxRange} KM` : '—', label: 'Max Range' },
+    { value: startingPrice ? formatPrice(startingPrice) : '—', label: 'Starting At' },
+  ]
+  const specTicker = maxRange
+    ? [{ icon: Route, text: `Up to ${maxRange} KM Range` }, ...tickerItems]
+    : tickerItems
+
   return (
     <section
       className="relative min-h-screen flex items-center overflow-hidden"

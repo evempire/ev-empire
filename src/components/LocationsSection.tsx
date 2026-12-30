@@ -10,15 +10,19 @@ export default async function LocationsSection() {
     return null
   })
 
+  const locations = directory?.locations ?? []
+  const isOutlet = (type: string) => /^company\s+outlet$/i.test(type.trim())
+  const ordered = [...locations].sort((a, b) => Number(isOutlet(b.type)) - Number(isOutlet(a.type)))
+
   return (
     <section id="locations" aria-labelledby="locations-heading" className="section-pad scroll-mt-16 bg-[#070d1a]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 id="locations-heading" className="text-center text-3xl sm:text-4xl md:text-5xl font-black mb-10">
           Visit <span className="gradient-text">EV Empire</span>
         </h2>
-        {directory?.locations.length ? (
+        {ordered.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {directory.locations.map(({ id, city, type, name, address, mapsUrl }) => {
+            {ordered.map(({ id, city, type, name, address, mapsUrl }) => {
               return (
                 <article key={id} className="card-premium flex flex-col min-w-0 break-words rounded-2xl border border-sky-500/15 p-6 sm:p-7 hover:border-sky-400/40 transition-colors">
                   <div className="flex items-center gap-3 mb-5">

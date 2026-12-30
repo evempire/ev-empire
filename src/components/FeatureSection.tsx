@@ -15,7 +15,7 @@ const features = [
     icon: Route,
     title: 'Long Range',
     description:
-      'Travel up to 70 KM on a single charge — comfortably covering daily city commutes without range anxiety.',
+      'Compare the range per charge on each model to find a scooter that covers your daily commute.',
     accent: 'text-sky-400',
     bg: 'bg-sky-500/10',
     border: 'border-sky-500/20',

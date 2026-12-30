@@ -16,13 +16,8 @@ import {
   Star,
   Eye,
 } from 'lucide-react'
-
-const PRODUCT_FAMILIES = [
-  { value: 'empire-prime', label: 'Empire Prime', series: 'Single Light Series' },
-  { value: 'empire-duo', label: 'Empire Duo', series: 'Double Light Series' },
-  { value: 'empire-family', label: 'Empire Family', series: 'Activa Type Series' },
-  { value: 'empire-classic', label: 'Empire Classic', series: 'Chetak Type Series' },
-]
+import { productDefaults } from '@/lib/product-defaults'
+import { familyId, familyPresets } from '@/data/products'
 
 type FormProduct = Omit<Product, 'createdAt' | 'updatedAt'>
 
@@ -63,7 +58,6 @@ function Field({ label, required, hint, children }: FieldProps) {
 const inputCls = `w-full px-3.5 py-2.5 bg-[#0a1422] border border-white/10 rounded-xl text-sm text-white placeholder-slate-600
   focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50 transition-all`
 
-const selectCls = `${inputCls} appearance-none`
 
 function SectionHeader({ icon: Icon, title }: { icon: React.ElementType; title: string }) {
   return (
@@ -80,31 +74,11 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
   const router = useRouter()
 
   const [form, setForm] = useState<FormProduct>({
-    id: initialData?.id ?? '',
-    slug: initialData?.slug ?? '',
-    model: initialData?.model ?? '',
-    family: initialData?.family ?? 'empire-prime',
-    familyName: initialData?.familyName ?? 'Empire Prime',
-    series: initialData?.series ?? 'Single Light Series',
-    seriesLabel: initialData?.seriesLabel ?? 'SINGLE LIGHT SERIES',
-    price: initialData?.price ?? 0,
-    shortDescription: initialData?.shortDescription ?? '',
-    description: initialData?.description ?? '',
-    controller: initialData?.controller ?? '',
-    brake: initialData?.brake ?? '',
-    chargerType: initialData?.chargerType ?? '',
-    chargingTime: initialData?.chargingTime ?? '',
-    battery: initialData?.battery ?? '',
-    range: initialData?.range ?? '',
-    maxSpeed: initialData?.maxSpeed ?? '',
-    dimension: initialData?.dimension ?? '',
-    loadingCapacity: initialData?.loadingCapacity ?? '',
-    bodyType: initialData?.bodyType ?? '',
-    image: initialData?.image ?? '',
-    badge: initialData?.badge ?? null,
-    features: initialData?.features ?? [],
-    active: initialData?.active ?? true,
-    featured: initialData?.featured ?? false,
+    id: '',
+    model: '',
+    slug: '',
+    ...productDefaults,
+    ...initialData,
   })
 
   const [newFeature, setNewFeature] = useState('')
@@ -120,20 +94,23 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
 
   const handleModelChange = (model: string) => {
     set('model', model)
-    if (mode === 'create') {
+    if (mode === 'create' && (!form.slug || form.slug === slugify(form.model))) {
       const slug = slugify(model)
       set('slug', slug)
       set('id', slug)
     }
   }
 
-  const handleFamilyChange = (familyValue: string) => {
-    const family = PRODUCT_FAMILIES.find(f => f.value === familyValue)
-    if (!family) return
-    set('family', family.value)
-    set('familyName', family.label)
-    set('series', family.series)
-    set('seriesLabel', family.series.toUpperCase())
+  const handleFamilyChange = (name: string) => {
+    const id = familyId(name)
+    const preset = familyPresets.find(family => family.id === id)
+    const previous = familyPresets.find(family => family.id === form.family)
+    set('family', id)
+    set('familyName', name)
+    if (!form.series || form.series === previous?.series) {
+      set('series', preset?.series ?? '')
+      set('seriesLabel', preset?.seriesLabel ?? '')
+    }
   }
 
   const addFeature = () => {
@@ -151,15 +128,8 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
     const errs: Record<string, string> = {}
     if (!form.model.trim()) errs.model = 'Model name is required'
     if (!form.slug.trim()) errs.slug = 'Slug is required'
-    if (!/^[a-z0-9-]+$/.test(form.slug)) errs.slug = 'Slug must be lowercase, numbers and hyphens only'
-    if (!form.id.trim()) errs.id = 'ID is required'
-    if (!form.family) errs.family = 'Product family is required'
-    if (!form.price || form.price <= 0) errs.price = 'Enter a valid price'
-    if (!form.controller.trim()) errs.controller = 'Controller is required'
-    if (!form.battery.trim()) errs.battery = 'Battery type is required'
-    if (!form.range.trim()) errs.range = 'Range is required'
-    if (!form.maxSpeed.trim()) errs.maxSpeed = 'Max speed is required'
-    if (!imageFile && !form.image.trim()) errs.image = 'Choose a product image.'
+    else if (!/^[a-z0-9-]+$/.test(form.slug)) errs.slug = 'Slug must be lowercase, numbers and hyphens only'
+    if (form.price < 0) errs.price = 'Enter a positive price or leave it blank'
     setErrors(errs)
     return Object.keys(errs).length === 0
   }
@@ -245,6 +215,7 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
           <Field label="Model Name" required>
             <input
               id="model"
+              required
               type="text"
               value={form.model}
               onChange={e => handleModelChange(e.target.value)}
@@ -257,6 +228,7 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
           <Field label="Slug" required hint="URL-safe identifier. Auto-generated from model name.">
             <input
               id="slug"
+              required
               type="text"
               value={form.slug}
               onChange={e => { set('slug', e.target.value); if (mode === 'create') set('id', e.target.value) }}
@@ -266,33 +238,24 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
             {errors.slug && <p className="text-xs text-red-400 mt-1">{errors.slug}</p>}
           </Field>
 
-          <Field label="Product Family" required>
-            <select
+          <Field label="Product Family">
+            <input
               id="family"
-              value={form.family}
+              list="product-families"
+              value={form.familyName}
               onChange={e => handleFamilyChange(e.target.value)}
-              className={selectCls}
-            >
-              {PRODUCT_FAMILIES.map(f => (
-                <option key={f.value} value={f.value}>{f.label}</option>
+              placeholder="Choose or type a family name"
+              maxLength={100}
+              className={inputCls}
+            />
+            <datalist id="product-families">
+              {familyPresets.map(family => (
+                <option key={family.id} value={family.name} />
               ))}
-              <option value="custom">Custom Family…</option>
-            </select>
+            </datalist>
           </Field>
 
-          {form.family === 'custom' && (
-            <Field label="Custom Family Name" required>
-              <input
-                type="text"
-                value={form.familyName}
-                onChange={e => set('familyName', e.target.value)}
-                placeholder="e.g. Empire Sport"
-                className={inputCls}
-              />
-            </Field>
-          )}
-
-          <Field label="Series Name" required>
+          <Field label="Series Name">
             <input
               type="text"
               value={form.series}
@@ -302,7 +265,7 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
             />
           </Field>
 
-          <Field label="Price (₹)" required>
+          <Field label="Price (₹)">
             <input
               id="price"
               type="number"
@@ -355,18 +318,18 @@ export default function ProductForm({ initialData, mode, productId, onSuccess }:
         <SectionHeader icon={Settings2} title="Specifications" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {([
-            { key: 'controller' as const, label: 'Controller', placeholder: 'e.g. 72V', required: true as boolean },
-            { key: 'brake' as const, label: 'Brake', placeholder: 'e.g. Disc & Drum', required: false as boolean },
-            { key: 'chargerType' as const, label: 'Charger Type', placeholder: 'e.g. 4AMP LED', required: false as boolean },
-            { key: 'chargingTime' as const, label: 'Charging Time', placeholder: 'e.g. Lead 8–9 Hours', required: false as boolean },
-            { key: 'battery' as const, label: 'Battery', placeholder: 'e.g. Lead', required: true as boolean },
-            { key: 'range' as const, label: 'Range', placeholder: 'e.g. 50–60 KM', required: true as boolean },
-            { key: 'maxSpeed' as const, label: 'Maximum Speed', placeholder: 'e.g. 25 KM/H', required: true as boolean },
-            { key: 'dimension' as const, label: 'Dimensions', placeholder: 'e.g. 1371.6 × 1879.6 × 711.2 mm', required: false as boolean },
-            { key: 'loadingCapacity' as const, label: 'Loading Capacity', placeholder: 'e.g. 160 KG', required: false as boolean },
-            { key: 'bodyType' as const, label: 'Body Type', placeholder: 'e.g. ABS Plastic', required: false as boolean },
-          ]).map(({ key, label, placeholder, required }) => (
-            <Field key={key} label={label} required={required}>
+            { key: 'controller' as const, label: 'Controller', placeholder: 'e.g. 72V' },
+            { key: 'brake' as const, label: 'Brake', placeholder: 'e.g. Disc & Drum' },
+            { key: 'chargerType' as const, label: 'Charger Type', placeholder: 'e.g. 4AMP LED' },
+            { key: 'chargingTime' as const, label: 'Charging Time', placeholder: 'e.g. Lead 8–9 Hours' },
+            { key: 'battery' as const, label: 'Battery', placeholder: 'e.g. Lead' },
+            { key: 'range' as const, label: 'Range', placeholder: 'e.g. 50–60 KM' },
+            { key: 'maxSpeed' as const, label: 'Maximum Speed', placeholder: 'e.g. 25 KM/H' },
+            { key: 'dimension' as const, label: 'Dimensions', placeholder: 'e.g. 1371.6 × 1879.6 × 711.2 mm' },
+            { key: 'loadingCapacity' as const, label: 'Loading Capacity', placeholder: 'e.g. 160 KG' },
+            { key: 'bodyType' as const, label: 'Body Type', placeholder: 'e.g. ABS Plastic' },
+          ]).map(({ key, label, placeholder }) => (
+            <Field key={key} label={label}>
               <input
                 type="text"
                 value={form[key] as string ?? ''}

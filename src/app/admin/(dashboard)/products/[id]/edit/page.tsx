@@ -71,7 +71,7 @@ export default function EditProductPage({ params }: Props) {
               <h1 className="text-xl font-black text-white">Edit {product.model}</h1>
             </div>
             <p className="text-slate-400 text-sm mt-0.5">
-              {product.familyName} · {product.series}
+              {[product.familyName, product.series].filter(Boolean).join(' · ')}
             </p>
           </div>
         </div>

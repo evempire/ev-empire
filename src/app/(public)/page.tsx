@@ -1,3 +1,5 @@
+import { catalogueStats, getActiveProducts } from '@/lib/catalogue'
+import { groupProducts } from '@/data/products'
 import Hero from '@/components/Hero'
 import ProductGrid from '@/components/ProductGrid'
 import FeatureSection from '@/components/FeatureSection'
@@ -8,13 +10,14 @@ import LocationsSection from '@/components/LocationsSection'
 import { Suspense } from 'react'
 import { WhatsAppIcon, buildWaUrl } from '@/lib/whatsapp'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const products = await getActiveProducts()
   return (
     <>
-      <Hero />
-      <ProductGrid />
+      <Hero {...catalogueStats(products)} />
+      <ProductGrid families={groupProducts(products)} />
       <FeatureSection />
-      <ProductComparison />
+      <ProductComparison allProducts={products} />
       <EnvironmentSection />
       <ContactSection />
       <Suspense fallback={<div id="locations" />}>

@@ -1,29 +1,15 @@
 'use client'
 
 import { productImageSrc } from '@/lib/product-image'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
 import { CheckCircle2, Minus } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { formatPrice } from '@/data/products'
 import type { Product } from '@/types/product'
 
-export default function ProductComparison() {
-  const [allProducts, setAllProducts] = useState<Product[]>([])
-  const [selected, setSelected] = useState<string[]>([])
-
-  useEffect(() => {
-    fetch('/api/products')
-      .then(r => r.json())
-      .then(data => {
-        const active: Product[] = data.products ?? []
-        setAllProducts(active)
-        // Default: pick first two slugs
-        const defaults = active.slice(0, 2).map(p => p.slug)
-        setSelected(defaults)
-      })
-      .catch(() => {})
-  }, [])
+export default function ProductComparison({ allProducts }: { allProducts: Product[] }) {
+  const [selected, setSelected] = useState(() => allProducts.slice(0, 2).map(p => p.slug))
 
   const toggle = (slug: string) => {
     setSelected((prev) => {

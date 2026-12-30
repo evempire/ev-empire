@@ -1,7 +1,8 @@
 import { productImageSrc } from '@/lib/product-image'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { getProductBySlug, activeProducts, formatPrice } from '@/data/products'
+import { getActiveProducts } from '@/lib/catalogue'
+import { formatPrice } from '@/data/products'
 import ProductSpecs from '@/components/ProductSpecs'
 import Link from 'next/link'
 import { buildWaUrl, WhatsAppIcon } from '@/lib/whatsapp'
@@ -10,21 +11,25 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-// Generate static params for active products only
-export async function generateStaticParams() {
-  return activeProducts.map((p) => ({ slug: p.slug }))
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const product = getProductBySlug(slug)
+  const activeProducts = await getActiveProducts()
+  const product = activeProducts.find(p => p.slug === slug)
   if (!product) return {}
+  const title = [product.model, product.familyName].filter(Boolean).join(' — ')
+  const description = [
+    `${product.model} electric scooter from EV Empire`,
+    product.series,
+    product.range && `${product.range} range`,
+    product.controller && `${product.controller} controller`,
+    formatPrice(product.price),
+  ].filter(Boolean).join('. ')
   return {
-    title: `${product.model} — ${product.familyName} | Electric Scooter`,
-    description: `${product.model} electric scooter from EV Empire. ${product.series}. ${product.range} range, ${product.controller} controller. Price: ${formatPrice(product.price)}.`,
+    title: `${title} | Electric Scooter`,
+    description,
     openGraph: {
-      title: `EV Empire ${product.model} — ${product.series}`,
-      description: `${product.range} range, ${product.controller} controller. Starting at ${formatPrice(product.price)}.`,
+      title: `EV Empire ${title}`,
+      description,
       images: [{ url: productImageSrc(product.image) }],
     },
   }
@@ -32,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params
-  const product = getProductBySlug(slug)
+  const activeProducts = await getActiveProducts()
+  const product = activeProducts.find(p => p.slug === slug)
 
   if (!product) {
     notFound()
@@ -48,7 +54,7 @@ export default async function ProductDetailPage({ params }: Props) {
       <section className="bg-[#050b16] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-white text-2xl font-bold mb-8">
-            Also from{' '}
+            {product.familyName ? 'Also from ' : 'More scooters'}
             <span className="text-sky-400">{product.familyName}</span>
           </h2>
           <div className="flex flex-wrap gap-4">

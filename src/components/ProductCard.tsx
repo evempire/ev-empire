@@ -40,7 +40,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         <div className="relative h-48 sm:h-52 overflow-hidden bg-gradient-to-br from-[#0d1629] to-[#070d1a] shrink-0">
           <Image
             src={productImageSrc(product.image)}
-            alt={`${product.model} — ${product.series}`}
+            alt={product.model}
             fill
             className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -68,7 +68,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           {/* Price */}
           <div className="mb-5">
             <p className="text-sky-400 text-[10px] font-semibold mb-1 tracking-widest uppercase">
-              Starting at
+              {product.price > 0 && 'Starting at'}
             </p>
             <p className="text-white text-2xl sm:text-3xl font-black tracking-tight">
               {formatPrice(product.price)}
@@ -81,7 +81,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
               { icon: Route, value: product.range, label: 'Range' },
               { icon: Gauge, value: product.maxSpeed, label: 'Top Speed' },
               { icon: Zap, value: product.controller, label: 'Controller' },
-            ].map(({ icon: Icon, value, label }) => (
+            ].filter(spec => spec.value).map(({ icon: Icon, value, label }) => (
               <div
                 key={label}
                 className="flex flex-col items-center gap-1 p-2.5 sm:p-3 rounded-xl bg-white/5 group-hover:bg-sky-500/5 transition-colors text-center"

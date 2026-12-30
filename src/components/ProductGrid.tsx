@@ -1,20 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import ProductCard from './ProductCard'
 import type { ProductFamily_Data } from '@/types/product'
 
-export default function ProductGrid() {
-  const [families, setFamilies] = useState<ProductFamily_Data[]>([])
-
-  useEffect(() => {
-    fetch('/api/products/families')
-      .then(r => r.json())
-      .then(data => setFamilies(data.families ?? []))
-      .catch(() => {})
-  }, [])
-
+export default function ProductGrid({ families }: { families: ProductFamily_Data[] }) {
   return (
     <section
       id="products"

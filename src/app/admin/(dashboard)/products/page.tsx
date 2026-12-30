@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import type { Product } from '@/types/product'
@@ -18,26 +18,27 @@ export default function AdminProductsPage() {
   const [filterFamily, setFilterFamily] = useState('all')
   const [filterStatus, setFilterStatus] = useState('all')
 
-  // Stable ref for addToast so it never causes fetchProducts to re-create
-  const addToastRef = useRef(addToast)
-  useEffect(() => { addToastRef.current = addToast }, [addToast])
+  const [refresh, setRefresh] = useState(0)
 
-  // fetchProducts has no external deps — runs only when explicitly called
-  const fetchProducts = useCallback(async () => {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/admin/products')
-      if (!res.ok) throw new Error('Failed to load')
-      const data = await res.json()
-      setProducts(data.products)
-    } catch {
-      addToastRef.current('Failed to load products.', 'error')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => { fetchProducts() }, [fetchProducts])
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    fetch('/api/admin/products', { signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Failed to load products')
+        return response.json()
+      })
+      .then(data => {
+        if (!signal.aborted) setProducts(data.products)
+      })
+      .catch(() => {
+        if (!signal.aborted) addToast('Failed to load products.', 'error')
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [refresh, addToast])
 
   const handleToggleActive = async (id: string, active: boolean) => {
     try {
@@ -72,7 +73,7 @@ export default function AdminProductsPage() {
   }
 
   // Derived families
-  const families = ['all', ...Array.from(new Set(products.map(p => p.family)))]
+  const families = new Map(products.map(p => [p.family, p.familyName || 'No family']))
 
   const filtered = products.filter(p => {
     const matchSearch =
@@ -98,7 +99,10 @@ export default function AdminProductsPage() {
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={fetchProducts}
+              onClick={() => {
+                setLoading(true)
+                setRefresh(value => value + 1)
+              }}
               className="p-2.5 text-slate-400 hover:text-white hover:bg-white/5 border border-white/10 rounded-xl transition-all"
               title="Refresh"
             >
@@ -137,8 +141,8 @@ export default function AdminProductsPage() {
               className="px-3 py-2.5 bg-[#0d1629] border border-white/10 rounded-xl text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/40 transition-all appearance-none"
             >
               <option value="all">All Families</option>
-              {families.filter(f => f !== 'all').map(f => (
-                <option key={f} value={f}>{f.replace('empire-', 'Empire ').replace(/\b\w/g, c => c.toUpperCase())}</option>
+              {Array.from(families, ([id, name]) => (
+                <option key={id} value={id}>{name}</option>
               ))}
             </select>
             <select

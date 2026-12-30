@@ -209,7 +209,7 @@ export default function ProductTable({
                     {product.active ? 'Active' : 'Inactive'}
                   </span>
                 </div>
-                <p className="text-slate-400 text-xs mt-0.5">{product.familyName} · {product.series}</p>
+                <p className="text-slate-400 text-xs mt-0.5">{[product.familyName, product.series].filter(Boolean).join(' · ')}</p>
                 <div className="flex items-center gap-1 mt-1">
                   <IndianRupee className="w-3 h-3 text-emerald-400" />
                   <span className="text-emerald-400 font-bold text-sm">{formatPrice(product.price)}</span>

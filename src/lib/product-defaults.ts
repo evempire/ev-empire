@@ -1,0 +1,26 @@
+import type { ProductFormData } from '@/types/product'
+
+export const productDefaults: Omit<ProductFormData, 'model' | 'slug' | 'id'> = {
+  family: '',
+  familyName: '',
+  series: '',
+  seriesLabel: '',
+  price: 0,
+  shortDescription: '',
+  description: '',
+  controller: '',
+  brake: '',
+  chargerType: '',
+  chargingTime: '',
+  battery: '',
+  range: '',
+  maxSpeed: '',
+  dimension: '',
+  loadingCapacity: '',
+  bodyType: '',
+  image: '',
+  badge: null,
+  features: [],
+  active: true,
+  featured: false,
+}

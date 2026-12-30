@@ -37,7 +37,10 @@ const specItems = (product: Product) => [
 ]
 
 export default function ProductSpecs({ product, showEnquiryLink = true }: ProductSpecsProps) {
-  const specs = specItems(product)
+  const specs = specItems(product).filter(spec => spec.value)
+  const intro = product.familyName && product.series && product.controller && product.range
+    ? `The ${product.model} is part of the ${product.familyName} range — ${product.series.toLowerCase()}. Designed for practical everyday electric mobility with a ${product.controller} controller delivering ${product.range} per charge.`
+    : product.shortDescription || product.description
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-20">
@@ -58,7 +61,7 @@ export default function ProductSpecs({ product, showEnquiryLink = true }: Produc
           <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0d1629] to-[#070d1a] aspect-square border border-sky-500/10 max-w-sm sm:max-w-md mx-auto lg:mx-0">
             <Image
               src={productImageSrc(product.image)}
-              alt={`${product.model} — ${product.series}`}
+              alt={product.model}
               fill
               className="object-contain p-6 sm:p-8"
               priority
@@ -67,9 +70,11 @@ export default function ProductSpecs({ product, showEnquiryLink = true }: Produc
             <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-2/3 h-14 bg-sky-500/10 blur-2xl rounded-full" />
           </div>
           {/* Family badge */}
-          <div className="absolute -top-3 right-4 sm:-top-4 sm:-right-4 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-sky-500 text-white text-[10px] sm:text-xs font-bold tracking-wider shadow-lg shadow-sky-500/30 max-w-[150px] sm:max-w-none truncate">
-            {product.seriesLabel}
-          </div>
+          {product.seriesLabel && (
+            <div className="absolute -top-3 right-4 sm:-top-4 sm:-right-4 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-sky-500 text-white text-[10px] sm:text-xs font-bold tracking-wider shadow-lg shadow-sky-500/30 max-w-[150px] sm:max-w-none truncate">
+              {product.seriesLabel}
+            </div>
+          )}
         </div>
 
         {/* ── Details ────────────────────────────────── */}
@@ -90,19 +95,17 @@ export default function ProductSpecs({ product, showEnquiryLink = true }: Produc
             </p>
           </div>
 
-          {/* Short intro */}
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8 border-l-2 border-sky-500/40 pl-4 sm:pl-5">
-            The {product.model} is part of the{' '}
-            <span className="text-white font-semibold">{product.familyName}</span>{' '}
-            range — {product.series.toLowerCase()}. Designed for practical everyday
-            electric mobility with a {product.controller} controller delivering{' '}
-            {product.range} per charge.
-          </p>
+          {intro && (
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8 border-l-2 border-sky-500/40 pl-4 sm:pl-5">
+              {intro}
+            </p>
+          )}
 
-          {/* Specifications heading */}
-          <h2 className="text-white text-lg sm:text-xl font-bold mb-4 tracking-wide">
-            Specifications
-          </h2>
+          {specs.length > 0 && (
+            <h2 className="text-white text-lg sm:text-xl font-bold mb-4 tracking-wide">
+              Specifications
+            </h2>
+          )}
 
           {/* Spec grid — 1 column on mobile, 2 on sm+ */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mb-8 sm:mb-10">

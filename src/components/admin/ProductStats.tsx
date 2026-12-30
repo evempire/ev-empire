@@ -9,7 +9,7 @@ export default function ProductStats({ products }: ProductStatsProps) {
   const total = products.length
   const active = products.filter(p => p.active).length
   const inactive = total - active
-  const families = new Set(products.map(p => p.family)).size
+  const families = new Set(products.map(p => p.family).filter(Boolean)).size
 
   const stats = [
     {
