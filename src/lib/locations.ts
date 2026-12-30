@@ -4,12 +4,38 @@ import path from 'node:path'
 import { z } from 'zod'
 import { commitDataFile, fetchDataFile, GitHubConflict } from './github'
 
+function isMapsLink(value: string) {
+  if (!value) return true
+  if (!URL.canParse(value)) return false
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+
+  switch (url.hostname) {
+    case 'maps.app.goo.gl':
+    case 'share.google':
+      return url.pathname.length > 1
+    case 'goo.gl':
+      return url.pathname.startsWith('/maps/')
+    case 'maps.google.com':
+    case 'maps.google.co.in':
+      return url.pathname.length > 1 || !!url.search
+    case 'google.com':
+    case 'www.google.com':
+    case 'google.co.in':
+    case 'www.google.co.in':
+      return url.pathname === '/maps' || url.pathname.startsWith('/maps/')
+    default:
+      return false
+  }
+}
+
 const locationSchema = z.object({
   id: z.string().trim().min(1).max(80),
   type: z.string().trim().min(1).max(80),
   name: z.string().trim().min(1).max(120),
   city: z.string().trim().min(1).max(100),
   address: z.string().trim().min(1).max(400),
+  mapsUrl: z.string().trim().max(8192).refine(isMapsLink).optional(),
 })
 
 const locationsSchema = z.array(locationSchema).refine(

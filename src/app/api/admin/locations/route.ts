@@ -10,7 +10,11 @@ export async function PUT(request: NextRequest) {
 
   const result = directorySchema.safeParse(await request.json().catch(() => null))
   if (!result.success) {
-    return Response.json({ error: 'Fill in all location fields.' }, { status: 400 })
+    const invalidLink = result.error.issues.some(issue => issue.path.includes('mapsUrl'))
+    const error = invalidLink
+      ? 'Paste an HTTPS link from Google Maps or leave the link blank.'
+      : 'Fill in all required location fields.'
+    return Response.json({ error }, { status: 400 })
   }
 
   try {

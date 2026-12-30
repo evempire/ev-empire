@@ -82,6 +82,16 @@ export default function LocationManager({ initial }: { initial: Directory }) {
                   className="block mt-1.5 w-full bg-[#070d1a] text-white border border-white/10 rounded-xl px-3 py-2.5 focus:border-sky-400" />
               </label>
             ))}
+            <label className="text-sm text-slate-300 sm:col-span-2">
+              Google Maps link (optional)
+              <input type="url" maxLength={8192} value={draft.mapsUrl ?? ''}
+                placeholder="https://maps.app.goo.gl/…"
+                onChange={event => setDraft({ ...draft, mapsUrl: event.target.value })}
+                className="block mt-1.5 w-full bg-[#070d1a] text-white border border-white/10 rounded-xl px-3 py-2.5 focus:border-sky-400" />
+              <span className="block mt-2 text-xs text-slate-400">
+                Select the pin in Google Maps, then choose Share → Copy link. Leave blank to hide the map button.
+              </span>
+            </label>
             <datalist id="location-types">
               <option value="Authorised Retailer" />
               <option value="Company Outlet" />
@@ -102,6 +112,12 @@ export default function LocationManager({ initial }: { initial: Directory }) {
             <p className="text-sky-400 text-xs font-bold uppercase tracking-wider">{item.type}</p>
             <h2 className="font-bold my-1">{item.name} · {item.city}</h2>
             <p className="text-sm text-slate-400">{item.address}</p>
+            {item.mapsUrl && (
+              <a href={item.mapsUrl} target="_blank" rel="noopener noreferrer"
+                className="inline-block mt-2 text-sm text-sky-400 hover:underline">
+                Check map link ↗
+              </a>
+            )}
           </div>
           <fieldset disabled={saving || !!draft} className="flex gap-5 text-sm font-semibold disabled:opacity-40">
             <button className="text-sky-400" onClick={() => setDraft(item)}>Edit</button>

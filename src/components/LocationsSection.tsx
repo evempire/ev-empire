@@ -17,8 +17,7 @@ export default async function LocationsSection() {
         </h2>
         {directory?.locations.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {directory.locations.map(({ id, city, type, name, address }) => {
-              const query = encodeURIComponent([name, address, city, 'India'].join(', '))
+            {directory.locations.map(({ id, city, type, name, address, mapsUrl }) => {
               return (
                 <article key={id} className="card-premium flex flex-col min-w-0 break-words rounded-2xl border border-sky-500/15 p-6 sm:p-7 hover:border-sky-400/40 transition-colors">
                   <div className="flex items-center gap-3 mb-5">
@@ -34,12 +33,13 @@ export default async function LocationsSection() {
                   <address className="text-sm leading-relaxed text-slate-400 not-italic mt-1 mb-6">
                     {address}, {city}
                   </address>
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${query}`}
-                    target="_blank" rel="noopener noreferrer"
-                    aria-label={`View ${name} in ${city} on Google Maps`}
-                    className="mt-auto flex items-center gap-1.5 border-t border-white/10 pt-4 text-sm font-bold text-sky-400 hover:text-sky-200">
-                    View on Google Maps <ArrowUpRight size={16} aria-hidden />
-                  </a>
+                  {mapsUrl && (
+                    <a href={mapsUrl} target="_blank" rel="noopener noreferrer"
+                      aria-label={`View ${name} in ${city} on Google Maps`}
+                      className="mt-auto flex items-center gap-1.5 border-t border-white/10 pt-4 text-sm font-bold text-sky-400 hover:text-sky-200">
+                      View on Google Maps <ArrowUpRight size={16} aria-hidden />
+                    </a>
+                  )}
                 </article>
               )
             })}
