@@ -78,12 +78,12 @@
     "image": "",
     "badge": null,
     "features": [],
-    "active": true,
+    "active": false,
     "featured": false,
     "id": "newtest",
     "slug": "newtest",
     "model": "newtest",
     "createdAt": "2026-12-30T18:19:43.037Z",
-    "updatedAt": "2026-12-30T18:19:43.037Z"
+    "updatedAt": "2026-12-30T18:20:31.713Z"
   }
 ]
